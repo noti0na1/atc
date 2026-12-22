@@ -65,6 +65,18 @@ class SandboxPolicySuite extends munit.FunSuite, ReplAssertions:
     assertRejectedBoth("""java.util.Base64.getDecoder.wrap(null)""", "file-io-java")
     assertRejected("""java.nio.charset.Charset.availableCharsets()""", "mutable-state", safe)
 
+  test("String.intern is rejected in both modes without restricting ordinary String operations"):
+    assertRejectedBoth(""""secret".intern()""", "mutable-state")
+    assertRejectedBoth("""val value = "secret"; import value.intern; intern()""", "mutable-state")
+    assertRejectedBoth(
+      """val value = "secret"; import value.{intern as canonicalize}; canonicalize()""",
+      "mutable-state",
+    )
+    assertRejectedBoth("""val canonicalize: () => String = "secret".intern; canonicalize()""", "mutable-state")
+    assertRejectedBoth("""classify("secret").map(value => value.substring(0, 1).intern())""", "mutable-state")
+    for session <- List(safe, nosafe) do
+      assertOk(session.run(""""hello".substring(1).toUpperCase"""))
+
   // ── Untracked mutable leaks closed in safeMode, open in non-safeMode ──
 
   test("safe mode closes untracked mutable stdlib types that could leak out of Classified.map"):
