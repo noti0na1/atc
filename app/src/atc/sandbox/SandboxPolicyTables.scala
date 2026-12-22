@@ -409,6 +409,9 @@ private[sandbox] trait SandboxPolicyTables:
       "clone" -> Denial(RuleId.JvmMonitor, "clone is forbidden"),
       "finalize" -> Denial(RuleId.JvmMonitor, "finalize is forbidden"),
     ),
+    "java.lang.String" -> Map(
+      "intern" -> Denial(RuleId.MutableState, "String.intern mutates global JVM state and is forbidden"),
+    ),
     "scala.Predef" -> Map(
       "print" -> Denial(RuleId.IoPredefPrint, "Predef.print is forbidden; use println"),
       "println" -> Denial(RuleId.IoPredefPrint, "Predef.println is forbidden; use println"),
